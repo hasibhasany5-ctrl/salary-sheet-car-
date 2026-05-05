@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Hub | CAR ZEO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        body { background-color: #050810; color: white; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .glass-card { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); }
+        
+        input { background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: white !important; outline: none; font-size: 11px; padding: 10px !important; border-radius: 12px; }
+        input:focus { border-color: #00A3FF !important; }
+
+        /* Printable Area - White Paper Look */
+        .printable-area { 
+            background: white; 
+            color: black; 
+            padding: 40px; 
+            border-radius: 10px; 
+            width: 1350px; 
+            margin: 0 auto;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+        
+        .table-header { background: #0f172a !important; color: white !important; font-size: 9px; }
+        .bg-green-highlight { background-color: #ecfdf5 !important; }
+        .text-green-bold { color: #059669 !important; font-weight: 800 !important; }
+        .grand-total-bg { background-color: #064e3b !important; color: #34d399 !important; }
+
+        @media print {
+            body { background: white !important; padding: 0 !important; }
+            .no-print { display: none !important; }
+            .printable-area { padding: 10px !important; width: 100% !important; margin: 0 !important; box-shadow: none !important; }
+            @page { size: landscape; margin: 0.5cm; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <!-- 1. Top Navbar (No Print) -->
+    <header class="flex justify-between items-center max-w-7xl mx-auto mb-10 no-print">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-[#f39c12] rounded-xl flex items-center justify-center text-black font-black italic text-2xl shadow-lg">Z</div>
+            <div>
+                <h1 class="text-2xl font-black italic uppercase tracking-tighter">CAR <span class="text-[#f39c12]">ZEO</span></h1>
+                <p class="text-slate-500 text-[10px] font-bold uppercase tracking-[3px]">Financial Master Hub</p>
+            </div>
+        </div>
+        <a href="index.html" class="bg-white/5 border border-white/10 px-6 py-2 rounded-full text-xs font-bold hover:bg-white/10 transition uppercase tracking-widest">
+            <i class="fas fa-th-large mr-2"></i> Dashboard
+        </a>
+    </header>
+
+    <!-- 2. Salary Entry Dashboard (No Print) -->
+    <section class="max-w-[1450px] mx-auto glass-card p-8 rounded-[40px] mb-12 no-print border-blue-500/20 shadow-2xl">
+        <h2 class="text-xl font-bold mb-8 uppercase italic tracking-tight">Generate <span class="text-blue-400">Monthly Payroll</span></h2>
+        
+        <div id="employeeRows" class="space-y-4">
+            <!-- Label Row -->
+            <div class="grid grid-cols-12 gap-2 px-2 text-[8px] font-black uppercase text-slate-500 tracking-widest">
+                <div class="col-span-2">Employee Name</div>
+                <div>Basic Salary</div>
+                <div>Attendance</div>
+                <div>Absent</div>
+                <div>Advance Ded.</div>
+                <div>Adjusted Loan</div>
+                <div>Over Time (Day)</div>
+                <div>Total Loan</div>
+                <div class="col-span-1 text-center">Action</div>
+            </div>
+
+            <!-- First Data Input Row -->
+            <div class="grid grid-cols-12 gap-2 items-center row-item">
+                <input type="text" placeholder="Employee Name" class="col-span-2 emp-name">
+                <input type="number" placeholder="Basic" class="emp-basic">
+                <input type="number" placeholder="Atten." class="emp-atten">
+                <input type="number" placeholder="Absent" class="emp-abs">
+                <input type="number" placeholder="Advance" class="emp-adv">
+                <input type="number" placeholder="Adj. Loan" class="emp-adj-loan">
+                <input type="number" placeholder="OT (Days)" class="emp-ot">
+                <input type="number" placeholder="Total Loan" class="emp-total-loan">
+                <div class="text-center">
+                    <button onclick="removeRow(this)" class="text-red-500 hover:scale-125 transition"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-4 mt-10">
+            <button onclick="addRow()" class="flex-1 border-2 border-dashed border-white/10 py-4 rounded-2xl text-slate-400 text-xs font-bold uppercase hover:bg-white/5 transition">
+                <i class="fas fa-user-plus mr-2"></i> Add Another Employee
+            </button>
+            <button onclick="generateSheet()" class="flex-1 bg-gradient-to-r from-blue-600 to-emerald-600 p-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:brightness-110 transition shadow-xl">
+                <i class="fas fa-sync mr-2"></i> Calculate & Create Sheet
+            </button>
+        </div>
+    </section>
+
+    <!-- 3. Final Salary Statement (Printable Section) -->
+    <div id="salarySheetWrapper" class="hidden pb-20">
+        <div class="printable-area shadow-2xl" id="finalSheet">
+            
+            <!-- Company Header -->
+            <div class="flex justify-between items-start mb-10 border-b-2 border-slate-900 pb-8">
+                <div>
+                    <h1 class="text-5xl font-black text-slate-900 tracking-tighter uppercase leading-none">CAR ZEO <span class="text-[#f39c12]">BANANI.</span></h1>
+                    <p class="text-[11px] font-bold text-slate-500 tracking-[5px] uppercase mt-2">Certified Pre-owned Dealership</p>
+                    <p class="text-[11px] text-slate-400 mt-4 font-bold uppercase">10, Kamal Ataturk Avenue, Banani, Dhaka</p>
+                </div>
+                <div class="text-right">
+                    <h2 class="text-2xl font-black italic uppercase text-slate-800">Monthly Payroll</h2>
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">Generated by System</p>
+                </div>
+            </div>
+
+            <!-- Final Table -->
+            <table class="w-full border-collapse border border-slate-300">
+                <thead>
+                    <tr class="table-header text-center">
+                        <th class="p-3 border border-slate-400">SL</th>
+                        <th class="p-3 border border-slate-400 text-left w-48">NAME OF EMPLOYEE</th>
+                        <th class="p-3 border border-slate-400">ATTEN.</th>
+                        <th class="p-3 border border-slate-400">ABSENT</th>
+                        <th class="p-3 border border-slate-400">BASIC SALARY</th>
+                        <th class="p-3 border border-slate-400 text-red-600">ADVANCE DED.</th>
+                        <th class="p-3 border border-slate-400 text-red-600">ADJ. LOAN</th>
+                        <th class="p-3 border border-slate-400">OVER TIME</th>
+                        <th class="p-3 border border-slate-400">TOTAL LOAN</th>
+                        <th class="p-3 border border-slate-400">REM. LOAN</th>
+                        <th class="p-3 border border-slate-400 bg-emerald-600 text-white">NET PAYABLE</th>
+                    </tr>
+                </thead>
+                <tbody id="resultBody" class="text-[11px] font-bold text-slate-800 text-center uppercase">
+                    <!-- Dynamic Data -->
+                </tbody>
+                <tfoot>
+                    <tr class="grand-total-bg font-black">
+                        <td colspan="10" class="p-5 text-right text-xs uppercase tracking-widest">Grand Total Net Payment:</td>
+                        <td class="p-5 text-2xl text-center">৳ <span id="grandTotalDisplay">0</span></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <!-- Professional Signatures -->
+            <div class="flex justify-between mt-40 px-10">
+                <div class="text-center">
+                    <div class="w-56 border-t-2 border-slate-900 mb-2"></div>
+                    <p class="text-[11px] font-black uppercase tracking-widest text-slate-800">Accountant Signature</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-56 border-t-2 border-slate-900 mb-2"></div>
+                    <p class="text-[11px] font-black uppercase tracking-widest text-slate-800">Director Signature</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-10 no-print">
+            <button onclick="window.print()" class="bg-slate-900 text-white px-12 py-4 rounded-full font-black uppercase text-xs shadow-xl hover:bg-black transition-all">
+                <i class="fas fa-print mr-2"></i> Print / Save as PDF
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function addRow() {
+            const container = document.getElementById('employeeRows');
+            const newRow = document.querySelector('.row-item').cloneNode(true);
+            newRow.querySelectorAll('input').forEach(input => input.value = '');
+            container.appendChild(newRow);
+        }
+
+        function removeRow(btn) {
+            const rows = document.querySelectorAll('.row-item');
+            if(rows.length > 1) btn.closest('.row-item').remove();
+        }
+
+        function generateSheet() {
+            const rows = document.querySelectorAll('.row-item');
+            const resultBody = document.getElementById('resultBody');
+            resultBody.innerHTML = '';
+            let grandTotal = 0;
+
+            rows.forEach((row, index) => {
+                const name = row.querySelector('.emp-name').value;
+                const basic = parseFloat(row.querySelector('.emp-basic').value) || 0;
+                const atten = parseFloat(row.querySelector('.emp-atten').value) || 0;
+                const abs = parseFloat(row.querySelector('.emp-abs').value) || 0;
+                const adv = parseFloat(row.querySelector('.emp-adv').value) || 0;
+                const adjLoan = parseFloat(row.querySelector('.emp-adj-loan').value) || 0;
+                const otDays = parseFloat(row.querySelector('.emp-ot').value) || 0;
+                const totalLoan = parseFloat(row.querySelector('.emp-total-loan').value) || 0;
+
+                // Logic: Month is 30 days
+                const oneDaySal = basic / 30;
+                const absDed = Math.round(oneDaySal * abs);
+                const otPay = Math.round(oneDaySal * otDays);
+                const remainingLoan = totalLoan - adjLoan;
+                
+                // Formula: Basic - AbsDed - Advance - AdjLoan + OverTime
+                const netPayable = Math.round(basic - absDed - adv - adjLoan + otPay);
+
+                grandTotal += netPayable;
+
+                resultBody.innerHTML += `
+                    <tr>
+                        <td class="p-3 border border-slate-200">${index + 1}</td>
+                        <td class="p-3 border border-slate-200 text-left font-black">${name || '---'}</td>
+                        <td class="p-3 border border-slate-200">${atten}</td>
+                        <td class="p-3 border border-slate-200 text-red-600">${abs}</td>
+                        <td class="p-3 border border-slate-200 font-bold">৳${basic.toLocaleString()}</td>
+                        <td class="p-3 border border-slate-200 text-red-600">৳${adv.toLocaleString()}</td>
+                        <td class="p-3 border border-slate-200 text-red-600">৳${adjLoan.toLocaleString()}</td>
+                        <td class="p-3 border border-slate-200 text-blue-600">৳${otPay.toLocaleString()}</td>
+                        <td class="p-3 border border-slate-200">৳${totalLoan.toLocaleString()}</td>
+                        <td class="p-3 border border-slate-200 text-slate-400 italic">৳${remainingLoan.toLocaleString()}</td>
+                        <td class="p-3 border border-slate-200 bg-green-highlight text-green-bold text-sm">৳${netPayable.toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('grandTotalDisplay').innerText = grandTotal.toLocaleString();
+            document.getElementById('salarySheetWrapper').classList.remove('hidden');
+            window.scrollTo({ top: document.getElementById('salarySheetWrapper').offsetTop, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
